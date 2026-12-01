@@ -29,6 +29,72 @@ pagination:
   </div>
   {% endif %}
 
+<!-- ===================== CERTIFICATE SLIDER START ===================== -->
+<div class="cert-slider" id="certSlider" aria-label="Certificates">
+  <div class="cert-track">
+    <figure class="cert-slide">
+      <img src="{{ '/assets/img/certificate1.jpg' | relative_url }}" alt="Certificate 1" loading="lazy">
+    </figure>
+    <figure class="cert-slide">
+      <img src="{{ '/assets/img/certificate2.jpg' | relative_url }}" alt="Certificate 2" loading="lazy">
+    </figure>
+  </div>
+
+  <button class="cert-btn cert-prev" aria-label="Previous certificate">&#10094;</button>
+  <button class="cert-btn cert-next" aria-label="Next certificate">&#10095;</button>
+
+  <div class="cert-dots">
+    <span class="cert-dot active"></span>
+    <span class="cert-dot"></span>
+  </div>
+</div>
+
+<style>
+  .cert-slider { position: relative; max-width: 700px; margin: 1.5rem auto 2rem; overflow: hidden; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
+  .cert-track { display: flex; transition: transform .5s ease; }
+  .cert-slide { min-width: 100%; margin: 0; }
+  .cert-slide img { width: 100%; height: auto; display: block; }
+  .cert-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,.5); color: #fff; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 18px; }
+  .cert-btn:hover { background: rgba(0,0,0,.75); }
+  .cert-prev { left: 10px; }
+  .cert-next { right: 10px; }
+  .cert-dots { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; }
+  .cert-dot { display: inline-block; width: 10px; height: 10px; margin: 0 4px; border-radius: 50%; background: rgba(255,255,255,.6); border: 1px solid rgba(0,0,0,.3); cursor: pointer; }
+  .cert-dot.active { background: #333; }
+</style>
+
+<script>
+  (function () {
+    var slider = document.getElementById('certSlider');
+    var track = slider.querySelector('.cert-track');
+    var dots = slider.querySelectorAll('.cert-dot');
+    var total = dots.length, index = 0, timer, startX = 0;
+
+    function show(i) {
+      index = (i + total) % total;
+      track.style.transform = 'translateX(-' + index * 100 + '%)';
+      dots.forEach(function (d, n) { d.classList.toggle('active', n === index); });
+    }
+    function restart() {
+      clearInterval(timer);
+      timer = setInterval(function () { show(index + 1); }, 5000); // delete this line for no auto-swap
+    }
+
+    slider.querySelector('.cert-prev').onclick = function () { show(index - 1); restart(); };
+    slider.querySelector('.cert-next').onclick = function () { show(index + 1); restart(); };
+    dots.forEach(function (d, n) { d.onclick = function () { show(n); restart(); }; });
+
+    slider.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
+    slider.addEventListener('touchend', function (e) {
+      var dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 40) { show(index + (dx < 0 ? 1 : -1)); restart(); }
+    });
+
+    restart();
+  })();
+</script>
+<!-- ===================== CERTIFICATE SLIDER END ===================== -->
+
 {% if site.display_tags and site.display_tags.size > 0 or site.display_categories and site.display_categories.size > 0 %}
 
   <div class="tag-category-list">
